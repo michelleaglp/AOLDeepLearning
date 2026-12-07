@@ -1,0 +1,56 @@
+{
+  "class_names": [
+    "Tomato___Bacterial_spot",
+    "Tomato___Early_blight",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Mold",
+    "Tomato___Septoria_leaf_spot",
+    "Tomato___Spider_mites Two-spotted_spider_mite",
+    "Tomato___Target_Spot",
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "Tomato___Tomato_mosaic_virus",
+    "Tomato___healthy"
+  ],
+  "num_classes": 10,
+  "img_size": [
+    224,
+    224
+  ],
+  "architecture": "mobilenetv2",
+  "model_filename": "best_model_mobilenetv2.pth",
+  "model_val_accuracy": 0.9977043158861341,
+  "model_test_accuracy": 0.9963269054178145,
+  "temperature": 1.4028198719024658,
+  "use_clahe": false,
+  "clahe": {
+    "clip_limit": 2.0,
+    "tile_grid_size": [
+      8,
+      8
+    ]
+  },
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "display_names": {
+    "Tomato___Bacterial_spot": "Bacterial spot",
+    "Tomato___Early_blight": "Early blight",
+    "Tomato___Late_blight": "Late blight",
+    "Tomato___Leaf_Mold": "Leaf Mold",
+    "Tomato___Septoria_leaf_spot": "Septoria leaf spot",
+    "Tomato___Spider_mites Two-spotted_spider_mite": "Spider mites Two-spotted spider mite",
+    "Tomato___Target_Spot": "Target Spot",
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": "Tomato Yellow Leaf Curl Virus",
+    "Tomato___Tomato_mosaic_virus": "Tomato mosaic virus",
+    "Tomato___healthy": "healthy"
+  }
+}

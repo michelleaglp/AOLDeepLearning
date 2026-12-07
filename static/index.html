@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TomatoLeaf AI — Tomato Leaf Disease Detection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d3a'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20c-4.4 0-8-3.3-8-7.5C4 7.5 8 4 12.5 4c4.2 0 7.5 3.3 7.5 7.5 0 1.4-.4 2.8-1.1 3.9M12 20v-8.5m0 0l-3.5 3.5m3.5-3.5l3.5 3.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TomatoLeaf AI</div>
+          <div class="brand-sub">Automated Tomato Leaf Disease Detection System</div>
+        </div>
+      </div>
+      <div class="status-pill" role="status">
+        <span id="statusDot" class="dot wait"></span>
+        <span id="statusText">Connecting to model…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="serverError" class="alert alert-error hidden" style="margin-bottom:16px"></div>
+
+    <div class="layout">
+
+      <aside class="sidebar">
+        <section class="card" aria-labelledby="classesTitle">
+          <div class="card-head" style="margin-bottom:12px">
+            <h2 id="classesTitle" class="card-title green"><span class="icon-chip" aria-hidden="true">🌿</span><span>Detectable conditions (<span id="classCount">10</span>)</span></h2>
+          </div>
+          <div id="classList" class="class-list"></div>
+        </section>
+
+        <section class="card tiny muted" aria-label="Photo tips">
+          <strong style="color:var(--text); font-size:12px">Tips for a good photo</strong>
+          <ul style="margin:6px 0 0; padding-left:18px">
+            <li>One leaf, filling most of the photo</li>
+            <li>Plain background if possible</li>
+            <li>Good, even lighting and no blur</li>
+          </ul>
+        </section>
+      </aside>
+
+      <div class="content">
+
+        <section class="card intro">
+          <h1>Diagnose Tomato Leaf Health Instantly</h1>
+          <p>Upload a clear photo of a single tomato leaf (JPG or PNG). The model checks it for 9 diseases or a healthy leaf, and shows how sure it is and where it looked.</p>
+        </section>
+
+        <div class="diag-grid">
+
+          <section class="card" aria-labelledby="inputTitle">
+            <div class="card-head">
+              <h2 id="inputTitle" class="card-title"><span aria-hidden="true">📷</span>1. Leaf image input</h2>
+              <span id="fileMeta" class="file-meta">JPG / PNG · max 10 MB</span>
+            </div>
+
+            <div id="previewBox" class="preview">
+              <canvas id="previewCanvas" class="hidden"></canvas>
+              <label id="dropzone" for="fileInput" class="dropzone">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7fc28d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/></svg>
+                <strong>Drop a leaf photo here</strong>
+                <span class="small">or click to choose a file</span>
+              </label>
+              <div id="gcPill" class="pill-on hidden">GRAD-CAM ON</div>
+              <div id="loadingVeil" class="loading-veil hidden"><span class="spinner"></span>Analysing leaf…</div>
+            </div>
+
+            <div class="btn-row">
+              <label for="fileInput" class="btn" id="uploadLabel">Upload Image</label>
+              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              <button type="button" id="rerunBtn" class="btn btn-primary" disabled>Re-run Analysis</button>
+            </div>
+
+            <div id="samplesBox" class="samples hidden">
+              <div class="tiny muted"><span style="color:var(--forest); font-weight:700">✓</span> Or try a holdout sample (never used in training):</div>
+              <div id="sampleChips" class="chip-row"></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="resultTitle" aria-live="polite">
+            <div class="card-head">
+              <h2 id="resultTitle" class="card-title"><span aria-hidden="true">🩺</span>2. Diagnostic result</h2>
+              <span id="resultBadge" class="tag tag-slate">WAITING</span>
+            </div>
+
+            <div id="resultBox" class="result-box empty">
+              <div id="resultTag" class="result-tag">No analysis yet</div>
+              <div id="resultName" class="result-title">Upload a leaf photo to start</div>
+              <div id="resultMeta" class="result-meta hidden">
+                <span id="confPill" class="conf-pill">Confidence: –</span>
+              </div>
+            </div>
+
+            <div id="topBlock" class="hidden">
+              <div class="section-label">Top-3 probability distribution</div>
+              <div id="topBars"></div>
+            </div>
+
+            <div id="infoBlock" class="subbox info-box hidden">
+              <h3 id="aboutTitle">About this condition</h3>
+              <p id="aboutText"></p>
+              <h3>Recommended action</h3>
+              <p id="actionText"></p>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="gcTitle">
+          <div class="gc-head">
+            <div>
+              <h2 id="gcTitle" class="card-title"><span class="dot" style="background:var(--forest)" aria-hidden="true"></span>Lesion attention map (Grad-CAM)</h2>
+              <p>Shows which parts of the leaf influenced the prediction most, taken from the last convolutional layer of the model. Warm colours should sit on the spots or lesions, not on the background.</p>
+            </div>
+            <div class="toggle-wrap">
+              <span id="gcToggleLabel" class="toggle-label">Grad-CAM overlay: OFF</span>
+              <button type="button" id="gcToggle" class="toggle" role="switch" aria-checked="false" aria-label="Grad-CAM overlay" disabled></button>
+            </div>
+          </div>
+
+          <div class="subbox gc-controls" style="padding:12px 14px">
+            <div>
+              <div class="ctl-label">View mode</div>
+              <div class="seg seg-3" role="group" aria-label="View mode">
+                <button type="button" data-mode="overlay" aria-pressed="true">Overlay</button>
+                <button type="button" data-mode="heatmap" aria-pressed="false">Heatmap only</button>
+                <button type="button" data-mode="side" aria-pressed="false">Side by side</button>
+              </div>
+            </div>
+            <div>
+              <div class="ctl-label">Colormap</div>
+              <div class="seg seg-2" role="group" aria-label="Colormap">
+                <button type="button" data-cmap="jet" aria-pressed="true">Jet</button>
+                <button type="button" data-cmap="inferno" aria-pressed="false">Inferno</button>
+              </div>
+            </div>
+            <div>
+              <div class="ctl-label"><label for="opacity">Opacity</label><span id="opacityValue" style="color:var(--forest); font-weight:800">45%</span></div>
+              <input id="opacity" type="range" min="10" max="90" value="45" />
+            </div>
+          </div>
+
+          <div id="stageSingle" class="stage">
+            <div class="stage-single">
+              <div id="stageBox" class="preview is-empty">
+                <canvas id="stageCanvas" class="hidden"></canvas>
+                <div id="stageEmpty" class="stage-empty">The attention map appears here after an analysis.</div>
+                <div id="stageCaption" class="stage-caption hidden"></div>
+              </div>
+            </div>
+          </div>
+          <div id="stagePair" class="stage hidden">
+            <div class="stage-pair">
+              <div><div class="stage-cap">Original leaf</div><div class="preview"><canvas id="pairOrig"></canvas></div></div>
+              <div><div class="stage-cap">Attention map (Grad-CAM)</div><div class="preview"><canvas id="pairHeat"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <div class="legend">
+              <div class="legend-ends"><span>Low attention</span><span>High attention</span></div>
+              <div id="legendBar" class="legend-bar"></div>
+            </div>
+            <div id="gcSummary" class="gc-summary">Turn on the toggle to see where the model looked.</div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="histTitle">
+          <div class="hist-head">
+            <div>
+              <h2 id="histTitle" class="card-title"><span aria-hidden="true">🕒</span><span>Detection history (<span id="histCount">0</span>)</span></h2>
+              <p>Saved only in this browser. Click an item to load its result and Grad-CAM again.</p>
+            </div>
+            <div class="hist-tools">
+              <input id="histSearch" class="field" type="text" placeholder="Search condition…" aria-label="Search history" />
+              <select id="histFilter" class="field" aria-label="Filter by condition"><option value="ALL">All conditions</option></select>
+              <button type="button" id="histClear" class="btn-danger">Clear history</button>
+            </div>
+          </div>
+          <div id="histGrid" class="hist-grid"></div>
+          <div id="histEmpty" class="subbox empty-box hidden">No detections yet. Your analyses will appear here.</div>
+        </section>
+
+        <p class="footer-note">
+          This tool gives a first indication only and does not replace advice from a plant expert.
+          The model was trained on lab photos with plain backgrounds, so results on field photos may be less accurate.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"><span class="dot"></span><span id="toastText"></span></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

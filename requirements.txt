@@ -1,0 +1,12 @@
+# CPU-only PyTorch keeps the install small (no GPU needed for prediction)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
+pillow
+numpy
+# Website (server.py)
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
+# Only needed if the model was trained with USE_CLAHE = True:
+# opencv-python-headless
